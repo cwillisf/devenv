@@ -1,7 +1,5 @@
 _: {
-  # Python 3.10 instead: --profile py310
-  languages.python.version = "3.12";
-  profiles.py310.module = {
-    languages.python.version = "3.10";
-  };
+  # No version is set here, so Python is nixpkgs' default python3. A project
+  # picks another with a .python-version file (see _shared/envrc), or with
+  # `devenv --option languages.python.version:string 3.10`.
 }

@@ -35,6 +35,13 @@ if [[ -r .nvmrc ]]; then
   devenv_args+=(--option devenv-override.node-major:string "$(sed -E 's/v?([0-9]+).*/\1/' < .nvmrc)")
 fi
 
+# .python-version is the pyenv/uv convention; its first line picks the Python
+# version for configs that enable languages.python.
+watch_file .python-version
+if [[ -r .python-version ]]; then
+  devenv_args+=(--option languages.python.version:string "$(sed -E -n '1s/^[[:space:]]*([0-9][0-9.]*).*/\1/p' < .python-version)")
+fi
+
 if [[ "$(pwd -P)" != "$(cd -- "$_devenv_config" && pwd -P)" ]]; then
   devenv_args+=(--from "path:$_devenv_config")
 

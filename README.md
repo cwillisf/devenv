@@ -9,12 +9,14 @@ A project's `.envrc` is one line naming a config:
 ```sh
 source ~/devenv/_shared/envrc scratch3
 source ~/devenv/_shared/envrc scratch3 --profile android
-source ~/devenv/_shared/envrc python-ai --profile py310
+source ~/devenv/_shared/envrc python-ai
 ```
 
 Then run `direnv allow`. Anything after the config name is passed to devenv. Under the hood this is
 `devenv --from path:<config>`, so the project needs no `devenv.yaml` or `devenv.nix` of its own and keeps its own
-`.devenv/`. If the project has an `.nvmrc`, its major version picks the Node.js package.
+`.devenv/`. If the project has an `.nvmrc`, its major version picks the Node.js package. If it has a
+`.python-version` (e.g. `3.10`), that picks the Python version; without one, `python-ai` uses nixpkgs' default
+Python.
 
 A repo without its own `.envrc` (e.g. a checkout nested under `~/scratch`) gets the parent's environment. If that
 repo's `.nvmrc` wants a different Node, `node`, `npm` and `npx` refuse to run and print the line to add. Set
@@ -23,7 +25,7 @@ repo's `.nvmrc` wants a different Node, `node`, `npm` and `npx` refuse to run an
 | Config | What it's for | Profiles |
 | --- | --- | --- |
 | `scratch3` | Scratch web projects | `android`: Android SDK, emulator, Android Studio |
-| `python-ai` | Python with CUDA (3.12) | `py310`: Python 3.10 |
+| `python-ai` | Python with CUDA (version from `.python-version`) | |
 | `rust` | Rust | |
 | `bevy` | Rust with Bevy's native libraries | |
 | `nix` | Nix (this repo, nixos-config) | |
