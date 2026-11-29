@@ -176,6 +176,7 @@ in
         "HASS"
         "inferrable" # @typescript-eslint/no-inferrable-types
         "substituters"
+        "thumbnailers" # kdePackages.kdegraphics-thumbnailers
       ];
     };
     yamllint = {
