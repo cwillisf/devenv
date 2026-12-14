@@ -60,6 +60,14 @@ if [[ "$(pwd -P)" != "$(cd -- "$_devenv_config" && pwd -P)" ]]; then
   if [[ ! -f devenv.lock || "$_devenv_config/devenv.lock" -nt devenv.lock ]]; then
     cp -- "$_devenv_config/devenv.lock" devenv.lock
   fi
+
+  # devenv's eval cache misses edits to a --from config, so refresh it when
+  # anything in _shared/ or the config changed since the last load here.
+  _devenv_stamp=.devenv/from-config-stamp
+  if [[ ! -e "$_devenv_stamp" ]] ||
+    [[ -n "$(find "$_devenv_shared" "$_devenv_config" -name .devenv -prune -o -type f -newer "$_devenv_stamp" -print -quit)" ]]; then
+    devenv_args+=(--refresh-eval-cache)
+  fi
 fi
 
 # Remove devenv-generated symlinks (.pre-commit-config.yaml,
@@ -76,3 +84,9 @@ unset _devenv_self _devenv_shared _devenv_configs _devenv_config _devenv_f
 
 eval "$(devenv direnvrc)"
 use devenv "${devenv_args[@]}" "$@"
+
+# use_devenv exits early on failure, so this only marks successful loads.
+if [[ -n "${_devenv_stamp:-}" ]]; then
+  touch -- "$_devenv_stamp"
+  unset _devenv_stamp
+fi
