@@ -18,14 +18,20 @@ let
     # The GIT_CONFIG_* overrides below reach every repo git runs in while this
     # environment is loaded, not just this project. Long-lived processes such as
     # Claude Code keep the environment of their launch directory, so run the prek
-    # hooks of whichever repo git is in: this project's in its own repo, another
-    # devenv project's in that one (same layout), and none in a repo without them.
-    toplevel=$(git rev-parse --show-toplevel 2>/dev/null || true)
+    # hooks of the nearest devenv project at or above the repo git is in, the way
+    # direnv picks the nearest .envrc: a checkout nested in a devenv project gets
+    # that project's hooks, and a repo outside any devenv project gets none.
     prekHooks=
-    if [ -n "$toplevel" ]; then
-      prekHooks="$toplevel/.devenv/git-hooks/prek/hooks"
-    fi
-    if [ -n "$prekHooks" ] && [ -x "$prekHooks/$hook" ]; then
+    dir=$(git rev-parse --show-toplevel 2>/dev/null || true)
+    while [ -n "$dir" ]; do
+      if [ -x "$dir/.devenv/git-hooks/prek/hooks/$hook" ]; then
+        prekHooks="$dir/.devenv/git-hooks/prek/hooks"
+        break
+      fi
+      [ "$dir" = / ] && break
+      dir=$(dirname "$dir")
+    done
+    if [ -n "$prekHooks" ]; then
       "$prekHooks/$hook" "$@"
     fi
     # Find the repo's own hooks without the devenv GIT_CONFIG_* overrides, so that
